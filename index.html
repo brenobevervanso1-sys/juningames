@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JuninGames</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0a0c12;
+  --bg2:      #0f1219;
+  --bg3:      #141820;
+  --panel:    #1a1f2e;
+  --panel2:   #1f2538;
+  --border:   #2a3050;
+  --accent:   #4f8ef7;
+  --accent2:  #2d6be4;
+  --gold:     #f5c542;
+  --green:    #3ddc84;
+  --red:      #e05c5c;
+  --white:    #e8edf8;
+  --gray:     #7a84a0;
+  --dgray:    #3a4060;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── NAVBAR ── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,12,18,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display: flex; align-items: center; gap: 2rem;
+  height: 60px;
+}
+
+.logo {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.6rem; font-weight: 700;
+  color: var(--white); text-decoration: none;
+  display: flex; align-items: center; gap: 8px;
+}
+.logo span { color: var(--accent); }
+
+.nav-links { display: flex; gap: 0.2rem; flex: 1; }
+.nav-links a {
+  color: var(--gray); text-decoration: none;
+  padding: 6px 14px; border-radius: 6px;
+  font-size: 0.88rem; font-weight: 500;
+  transition: all .2s;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--white); background: var(--panel); }
+
+.nav-right { display: flex; align-items: center; gap: 10px; }
+.nav-search {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 14px;
+  color: var(--white); font-size: 0.85rem;
+  outline: none; width: 220px; transition: border .2s;
+}
+.nav-search:focus { border-color: var(--accent); }
+.nav-search::placeholder { color: var(--gray); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 18px; border-radius: 8px;
+  font-size: 0.88rem; font-weight: 600;
+  cursor: pointer; border: none; text-decoration: none;
+  transition: all .2s; font-family: 'Inter', sans-serif;
+}
+.btn-primary { background: var(--accent2); color: #fff; }
+.btn-primary:hover { background: var(--accent); transform: translateY(-1px); }
+.btn-ghost { background: var(--panel); color: var(--white); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.btn-green { background: var(--green); color: #000; }
+.btn-green:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.btn-sm { padding: 5px 12px; font-size: 0.8rem; }
+
+/* ── LOADING ── */
+.loading-overlay {
+  position: fixed; inset: 0; z-index: 999;
+  background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px; transition: opacity .4s;
+}
+.loading-overlay.hidden { opacity: 0; pointer-events: none; }
+.spinner {
+  width: 48px; height: 48px; border: 3px solid var(--border);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { color: var(--gray); font-size: 0.9rem; }
+
+/* ── HERO ── */
+.hero {
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #0d1220 0%, #0a0f1a 50%, #0d1525 100%);
+  padding: 80px 2rem 60px;
+  border-bottom: 1px solid var(--border);
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 70% 50%, rgba(79,142,247,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 60% at 20% 80%, rgba(61,220,132,0.06) 0%, transparent 60%);
+}
+.hero-grid {
+  position: absolute; inset: 0; opacity: 0.04;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.hero-content {
+  position: relative; max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(79,142,247,0.15); border: 1px solid rgba(79,142,247,0.3);
+  border-radius: 20px; padding: 4px 12px;
+  font-size: 0.78rem; font-weight: 600; color: var(--accent);
+  margin-bottom: 1.2rem; letter-spacing: .05em;
+}
+.hero h1 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 700; line-height: 1.1;
+  margin-bottom: 1rem;
+}
+.hero h1 .highlight { color: var(--accent); }
+.hero p { color: var(--gray); font-size: 1rem; line-height: 1.7; margin-bottom: 1.8rem; }
+.hero-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.hero-stats {
+  display: flex; gap: 2rem; margin-top: 2.5rem;
+}
+.stat { display: flex; flex-direction: column; }
+.stat-value {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 2rem; font-weight: 700; color: var(--white);
+}
+.stat-label { font-size: 0.78rem; color: var(--gray); font-weight: 500; }
+
+.hero-game-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden;
+  position: relative;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  transform: perspective(800px) rotateY(-4deg) rotateX(2deg);
+  transition: transform .4s;
+}
+.hero-game-card:hover { transform: perspective(800px) rotateY(0deg) rotateX(0deg); }
+.hero-cover {
+  width: 100%; height: 220px;
+  background: linear-gradient(135deg, #1a2040, #0f1830);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 4rem; position: relative; overflow: hidden;
+}
+.hero-cover::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, transparent 50%, var(--panel) 100%);
+}
+.hero-cover img { width: 100%; height: 100%; object-fit: cover; }
+.hero-game-info { padding: 1.2rem; }
+.hero-game-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.4rem; font-weight: 700; margin-bottom: 6px;
+}
+.hero-game-desc { color: var(--gray); font-size: 0.85rem; line-height: 1.5; margin-bottom: 1rem; }
+.hero-game-meta { display: flex; align-items: center; justify-content: space-between; }
+.price-tag {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.3rem; font-weight: 700; color: var(--green);
+}
+.price-tag.free { color: var(--accent); }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 4px; padding: 2px 8px;
+  font-size: 0.72rem; color: var(--gray); font-weight: 500;
+}
+
+/* ── SECTIONS ── */
+.section { padding: 60px 2rem; max-width: 1200px; margin: 0 auto; }
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 2rem;
+}
+.section-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.8rem; font-weight: 700;
+}
+.section-title span { color: var(--accent); }
+
+/* ── FILTERS ── */
+.filters {
+  background: var(--bg2); border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border); padding: 14px 2rem;
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+}
+.filter-label { color: var(--gray); font-size: 0.82rem; font-weight: 600; margin-right: 4px; }
+.filter-btn {
+  background: var(--panel); border: 1px solid var(--border);
+  color: var(--gray); border-radius: 6px; padding: 5px 14px;
+  font-size: 0.82rem; cursor: pointer; transition: all .2s;
+  font-family: 'Inter', sans-serif;
+}
+.filter-btn:hover, .filter-btn.active {
+  background: var(--accent2); border-color: var(--accent);
+  color: #fff;
+}
+
+/* ── GAME GRID ── */
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.2rem;
+}
+
+.game-card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden;
+  transition: all .25s; cursor: pointer;
+  display: flex; flex-direction: column;
+  animation: fadeUp .4s ease both;
+}
+.game-card:hover {
+  border-color: var(--accent); transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(79,142,247,0.15);
+}
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(20px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+.card-cover {
+  width: 100%; height: 160px;
+  background: linear-gradient(135deg, var(--panel2), var(--bg3));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem; overflow: hidden; position: relative;
+}
+.card-cover img { width: 100%; height: 100%; object-fit: cover; }
+.card-cover .overlay {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0); transition: background .25s;
+  display: flex; align-items: center; justify-content: center;
+}
+.game-card:hover .overlay { background: rgba(0,0,0,0.3); }
+.overlay .play-btn {
+  opacity: 0; transform: scale(0.8);
+  transition: all .2s; background: var(--accent);
+  border: none; border-radius: 50%; width: 48px; height: 48px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: #fff; font-size: 1.2rem;
+}
+.game-card:hover .play-btn { opacity: 1; transform: scale(1); }
+
+.card-status {
+  position: absolute; top: 8px; left: 8px;
+  background: rgba(10,12,18,0.85); backdrop-filter: blur(6px);
+  border-radius: 4px; padding: 2px 8px;
+  font-size: 0.7rem; font-weight: 600; border: 1px solid;
+}
+.status-free    { color: #3ddc84; border-color: rgba(61,220,132,0.4); }
+.status-paid    { color: #f5c542; border-color: rgba(245,197,66,0.4); }
+.status-coming  { color: #7a84a0; border-color: rgba(122,132,160,0.3); }
+
+.card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.card-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.05rem; font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.card-genre { color: var(--gray); font-size: 0.75rem; }
+.card-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: auto; padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.card-price {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.1rem; font-weight: 700;
+}
+.card-price.free { color: var(--accent); }
+.card-price.paid { color: var(--green); }
+.stars { color: var(--gold); font-size: 0.75rem; letter-spacing: 1px; }
+
+/* ── MODAL ── */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.75); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 1rem;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 18px; width: 100%; max-width: 780px;
+  max-height: 90vh; overflow-y: auto;
+  animation: modalIn .25s ease;
+}
+@keyframes modalIn {
+  from { opacity:0; transform: scale(0.95) translateY(20px); }
+  to   { opacity:1; transform: scale(1) translateY(0); }
+}
+.modal-cover {
+  width: 100%; height: 280px;
+  background: linear-gradient(135deg, #1a2040, #0f1830);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 6rem; position: relative; overflow: hidden;
+}
+.modal-cover img { width: 100%; height: 100%; object-fit: cover; }
+.modal-cover-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, transparent 40%, var(--panel) 100%);
+}
+.modal-body { padding: 1.5rem 2rem 2rem; }
+.modal-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 2rem; font-weight: 700; margin-bottom: 6px;
+}
+.modal-meta {
+  display: flex; gap: 12px; align-items: center;
+  margin-bottom: 1rem; flex-wrap: wrap;
+}
+.modal-desc { color: var(--gray); line-height: 1.7; margin-bottom: 1.5rem; font-size: 0.95rem; }
+.modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.modal-close {
+  position: absolute; top: 1rem; right: 1rem;
+  background: rgba(0,0,0,0.5); border: 1px solid var(--border);
+  color: var(--white); border-radius: 8px; width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 1.1rem; transition: all .2s;
+}
+.modal-close:hover { background: var(--red); border-color: var(--red); }
+.modal-cover { position: relative; }
+
+/* ── ADMIN PANEL ── */
+.admin-toggle {
+  position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 150;
+  background: var(--accent2); border: none; border-radius: 50%;
+  width: 52px; height: 52px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: #fff; font-size: 1.3rem;
+  box-shadow: 0 8px 24px rgba(45,107,228,0.4);
+  transition: all .2s;
+}
+.admin-toggle:hover { transform: scale(1.1); }
+
+.admin-panel {
+  position: fixed; bottom: 80px; right: 1.5rem; z-index: 150;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 16px; padding: 1.5rem; width: 340px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  display: none;
+  animation: slideUp .25s ease;
+  max-height: 80vh; overflow-y: auto;
+}
+.admin-panel.open { display: block; }
+@keyframes slideUp {
+  from { opacity:0; transform: translateY(16px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+.admin-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;
+  color: var(--accent); display: flex; align-items: center; gap: 6px;
+}
+.form-group { margin-bottom: 12px; }
+.form-label { font-size: 0.78rem; color: var(--gray); font-weight: 600; margin-bottom: 4px; display: block; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 12px; color: var(--white);
+  font-size: 0.85rem; outline: none; transition: border .2s;
+  font-family: 'Inter', sans-serif;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-input::placeholder, .form-textarea::placeholder { color: var(--dgray); }
+.form-textarea { resize: vertical; min-height: 70px; }
+.form-select { cursor: pointer; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* ── FEATURED BANNER ── */
+.featured-banner {
+  background: linear-gradient(135deg, #0d1525, #0f1a30);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 40px 2rem;
+}
+.featured-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 400px; gap: 3rem; align-items: center;
+}
+.featured-label {
+  font-size: 0.75rem; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 8px;
+}
+.featured-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 2.5rem; font-weight: 700; margin-bottom: 12px;
+}
+.featured-desc { color: var(--gray); line-height: 1.6; margin-bottom: 1.5rem; }
+.featured-img {
+  border-radius: 12px; overflow: hidden; height: 240px;
+  background: var(--panel); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; font-size: 5rem;
+}
+.featured-img img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 24px;
+  font-size: 0.88rem; font-weight: 500;
+  opacity: 0; transition: all .3s; pointer-events: none; z-index: 300;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  grid-column: 1 / -1; text-align: center; padding: 60px 20px;
+  color: var(--gray);
+}
+.empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+.empty-state h3 { font-family: 'Rajdhani', sans-serif; font-size: 1.4rem; margin-bottom: 8px; color: var(--white); }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--bg2); border-top: 1px solid var(--border);
+  padding: 40px 2rem 24px; margin-top: 60px;
+}
+.footer-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3rem; margin-bottom: 2rem;
+}
+.footer-brand p { color: var(--gray); font-size: 0.88rem; line-height: 1.6; margin-top: 10px; }
+.footer-col h4 {
+  font-family: 'Rajdhani', sans-serif; font-weight: 700;
+  margin-bottom: 12px; color: var(--white);
+}
+.footer-col a {
+  display: block; color: var(--gray); text-decoration: none;
+  font-size: 0.88rem; margin-bottom: 6px; transition: color .2s;
+}
+.footer-col a:hover { color: var(--accent); }
+.footer-bottom {
+  border-top: 1px solid var(--border); padding-top: 1.5rem;
+  display: flex; justify-content: space-between; align-items: center;
+  color: var(--gray); font-size: 0.82rem;
+}
+
+/* ── SYNC INDICATOR ── */
+.sync-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green); display: inline-block; margin-right: 6px;
+  animation: pulse 2s infinite;
+}
+.sync-dot.syncing { background: var(--gold); animation: none; }
+.sync-dot.error { background: var(--red); animation: none; }
+@keyframes pulse {
+  0%, 100% { opacity: 1; } 50% { opacity: 0.4; }
+}
+.sync-status {
+  display: flex; align-items: center;
+  font-size: 0.75rem; color: var(--gray);
+}
+
+@media (max-width: 768px) {
+  .hero-content { grid-template-columns: 1fr; }
+  .hero-game-card { display: none; }
+  .featured-inner { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Carregando jogos...</div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="#" class="logo">🎮 Junin<span>Games</span></a>
+  <div class="nav-links">
+    <a href="#store" class="active">Store</a>
+    <a href="#featured">Featured</a>
+    <a href="#about">About</a>
+  </div>
+  <div class="nav-right">
+    <div class="sync-status"><span class="sync-dot" id="syncDot"></span><span id="syncText">Online</span></div>
+    <input type="text" class="nav-search" placeholder="🔍  Search games..." id="searchInput" oninput="filterGames()">
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div>
+      <div class="hero-badge">🕹️ INDIE GAME STORE</div>
+      <h1>Discover Games<br>Made with <span class="highlight">Passion</span></h1>
+      <p>JuninGames é sua plataforma para descobrir, baixar e curtir jogos independentes. Feitos com amor, jogados com prazer.</p>
+      <div class="hero-buttons">
+        <a href="#store" class="btn btn-primary">Browse Store</a>
+        <a href="#featured" class="btn btn-ghost">Featured Games</a>
+      </div>
+      <div class="hero-stats" id="heroStats">
+        <div class="stat"><span class="stat-value" id="statGames">0</span><span class="stat-label">GAMES</span></div>
+        <div class="stat"><span class="stat-value" id="statFree">0</span><span class="stat-label">FREE</span></div>
+        <div class="stat"><span class="stat-value" id="statGenres">0</span><span class="stat-label">GENRES</span></div>
+      </div>
+    </div>
+    <div id="heroCard"></div>
+  </div>
+</section>
+
+<!-- FEATURED BANNER -->
+<section class="featured-banner" id="featured">
+  <div class="featured-inner">
+    <div>
+      <div class="featured-label">⭐ FEATURED GAME</div>
+      <div class="featured-title" id="featuredTitle">No games yet</div>
+      <div class="featured-desc" id="featuredDesc">Add your first game using the admin panel!</div>
+      <div id="featuredActions"></div>
+    </div>
+    <div class="featured-img" id="featuredImg">🎮</div>
+  </div>
+</section>
+
+<!-- FILTERS -->
+<div class="filters" id="store">
+  <span class="filter-label">Filter:</span>
+  <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+  <button class="filter-btn" onclick="setFilter('free', this)">Free</button>
+  <button class="filter-btn" onclick="setFilter('paid', this)">Paid</button>
+  <button class="filter-btn" onclick="setFilter('coming', this)">Coming Soon</button>
+  <span class="filter-label" style="margin-left:1rem">Genre:</span>
+  <button class="filter-btn active" id="genreAll" onclick="setGenre('all', this)">All</button>
+  <div id="genreFilters"></div>
+</div>
+
+<!-- GAME GRID -->
+<div class="section">
+  <div class="section-header">
+    <h2 class="section-title">All <span>Games</span></h2>
+    <span id="gameCount" style="color:var(--gray);font-size:.88rem"></span>
+  </div>
+  <div class="game-grid" id="gameGrid"></div>
+</div>
+
+<!-- ABOUT -->
+<section class="section" id="about" style="border-top:1px solid var(--border)">
+  <div style="max-width:600px">
+    <h2 class="section-title">About <span>JuninGames</span></h2>
+    <p style="color:var(--gray);line-height:1.8;margin-top:1rem">
+      JuninGames é uma plataforma indie criada para compartilhar jogos entre amigos. 
+      Aqui você encontra jogos feitos com carinho, alguns gratuitos, outros pagos — todos com a vibe única de quem faz por amor ao jogo.
+    </p>
+    <p style="color:var(--gray);line-height:1.8;margin-top:.8rem">
+      Para reportar bugs, sugerir jogos ou só dar um oi, entre em contato pelo Discord ou redes sociais!
+    </p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="logo" style="font-size:1.3rem">🎮 Junin<span style="color:var(--accent)">Games</span></div>
+      <p>Sua plataforma indie de games. Descubra, baixe e curta jogos feitos com paixão.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Store</h4>
+      <a href="#store">All Games</a>
+      <a href="#featured">Featured</a>
+      <a href="#" onclick="setFilter('free',document.querySelector('.filter-btn'))">Free Games</a>
+    </div>
+    <div class="footer-col">
+      <h4>Links</h4>
+      <a href="#about">About</a>
+      <a href="#">Discord</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 JuninGames. Todos os direitos reservados.</span>
+    <span>Made with ❤️ by Junin</span>
+  </div>
+</footer>
+
+<!-- GAME MODAL -->
+<div class="modal-backdrop" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-cover" id="modalCover">
+      <span id="modalEmoji">🎮</span>
+      <div class="modal-cover-overlay"></div>
+      <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-meta" id="modalMeta"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN TOGGLE -->
+<button class="admin-toggle" onclick="toggleAdmin()" title="Admin Panel">⚙️</button>
+
+<!-- ADMIN PANEL -->
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-title">⚙️ Add New Game</div>
+  <div class="form-group">
+    <label class="form-label">Game Title *</label>
+    <input class="form-input" id="aTitle" placeholder="Ex: Pineapple Clicker">
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label">Genre</label>
+      <select class="form-select" id="aGenre">
+        <option>Action</option><option>Adventure</option><option>RPG</option>
+        <option>Puzzle</option><option>Platformer</option><option>Strategy</option>
+        <option>Simulation</option><option>Horror</option><option>Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select class="form-select" id="aStatus">
+        <option value="free">Free</option>
+        <option value="paid">Paid</option>
+        <option value="coming">Coming Soon</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Price (if paid, ex: R$9,90)</label>
+    <input class="form-input" id="aPrice" placeholder="Free / R$9,90">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Description</label>
+    <textarea class="form-textarea" id="aDesc" placeholder="Describe the game..."></textarea>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Cover Image URL</label>
+    <input class="form-input" id="aCover" placeholder="https://... (or leave blank)">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Download / Store Link</label>
+    <input class="form-input" id="aLink" placeholder="https://drive.google.com/...">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Emoji Icon (if no cover)</label>
+    <input class="form-input" id="aEmoji" placeholder="🎮" maxlength="2" value="🎮">
+  </div>
+  <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px" onclick="addGame()">+ Add Game</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, getDocs, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB-RRBw2T-yuS7fg2n3o3HRbMGOlsXiiRw",
+    authDomain: "juningames-cb761.firebaseapp.com",
+    projectId: "juningames-cb761",
+    storageBucket: "juningames-cb761.firebasestorage.app",
+    messagingSenderId: "327116187677",
+    appId: "1:327116187677:web:07cc16f2c7c2da3c5ebef4"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // ── State ──────────────────────────────────────────────────────────────
+  let games = [];
+  let activeFilter = 'all';
+  let activeGenre  = 'all';
+
+  // ── Sync indicator ────────────────────────────────────────────────────
+  function setSyncStatus(status) {
+    const dot = document.getElementById('syncDot');
+    const txt = document.getElementById('syncText');
+    dot.className = 'sync-dot' + (status === 'syncing' ? ' syncing' : status === 'error' ? ' error' : '');
+    txt.textContent = status === 'syncing' ? 'Sincronizando...' : status === 'error' ? 'Offline' : 'Online';
+  }
+
+  // ── Listen realtime ───────────────────────────────────────────────────
+  const gamesCol = collection(db, 'games');
+  const q = query(gamesCol, orderBy('createdAt', 'desc'));
+
+  onSnapshot(q, (snapshot) => {
+    games = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+    setSyncStatus('online');
+    document.getElementById('loadingOverlay').classList.add('hidden');
+    renderAll();
+  }, (err) => {
+    console.error(err);
+    setSyncStatus('error');
+    document.getElementById('loadingOverlay').classList.add('hidden');
+    showToast('⚠️ Erro ao conectar ao Firebase.');
+  });
+
+  // ── Render ────────────────────────────────────────────────────────────
+  function renderAll() {
+    renderStats();
+    renderHeroCard();
+    renderFeatured();
+    renderGenreFilters();
+    renderGrid();
+  }
+
+  function renderStats() {
+    document.getElementById('statGames').textContent = games.length;
+    document.getElementById('statFree').textContent  = games.filter(g=>g.status==='free').length;
+    const genres = [...new Set(games.map(g=>g.genre))];
+    document.getElementById('statGenres').textContent = genres.length;
+  }
+
+  function renderHeroCard() {
+    const g = games.find(g=>g.status==='free') || games[0];
+    if (!g) { document.getElementById('heroCard').innerHTML=''; return; }
+    document.getElementById('heroCard').innerHTML = `
+      <div class="hero-game-card" onclick="openModal('${g.id}')">
+        <div class="hero-cover">
+          ${g.cover ? `<img src="${g.cover}" alt="${g.title}" onerror="this.style.display='none'">` : `<span style="font-size:4rem">${g.emoji||'🎮'}</span>`}
+        </div>
+        <div class="hero-game-info">
+          <div class="hero-game-title">${g.title}</div>
+          <div class="hero-game-desc">${(g.desc||'').substring(0,90)}${g.desc&&g.desc.length>90?'...':''}</div>
+          <div class="hero-game-meta">
+            <span class="price-tag ${g.status==='free'?'free':''}">${g.price||'Free'}</span>
+            <div class="tags">
+              <span class="tag">${g.genre}</span>
+              <span class="tag">${g.status==='free'?'Free':g.status==='coming'?'Soon':'Paid'}</span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderFeatured() {
+    const g = games[0];
+    if (!g) return;
+    document.getElementById('featuredTitle').textContent = g.title;
+    document.getElementById('featuredDesc').textContent  = (g.desc||'').substring(0,160)+'...';
+    document.getElementById('featuredImg').innerHTML     = g.cover
+      ? `<img src="${g.cover}" alt="${g.title}">` 
+      : (g.emoji||'🎮');
+    document.getElementById('featuredActions').innerHTML = `
+      <button class="btn btn-primary" onclick="openModal('${g.id}')">View Game</button>
+      ${g.link&&g.link!='#'?`<a href="${g.link}" target="_blank" class="btn btn-green">Download ↓</a>`:''}`;
+  }
+
+  function renderGenreFilters() {
+    const genres = [...new Set(games.map(g=>g.genre))];
+    document.getElementById('genreFilters').innerHTML = genres.map(genre=>
+      `<button class="filter-btn" onclick="setGenre('${genre}',this)">${genre}</button>`
+    ).join('');
+  }
+
+  function getFiltered() {
+    const q = (document.getElementById('searchInput')||{}).value?.toLowerCase()||'';
+    return games.filter(g => {
+      if (activeFilter !== 'all' && g.status !== activeFilter) return false;
+      if (activeGenre  !== 'all' && g.genre  !== activeGenre)  return false;
+      if (q && !g.title.toLowerCase().includes(q) && !g.genre.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function renderGrid() {
+    const filtered = getFiltered();
+    document.getElementById('gameCount').textContent = `${filtered.length} game${filtered.length!==1?'s':''}`;
+    if (filtered.length === 0) {
+      document.getElementById('gameGrid').innerHTML = `
+        <div class="empty-state">
+          <div class="icon">🎮</div>
+          <h3>No games found</h3>
+          <p>Try adjusting your filters or add a new game!</p>
+        </div>`;
+      return;
+    }
+    document.getElementById('gameGrid').innerHTML = filtered.map((g,i) => `
+      <div class="game-card" onclick="openModal('${g.id}')" style="animation-delay:${i*0.05}s">
+        <div class="card-cover">
+          ${g.cover ? `<img src="${g.cover}" alt="${g.title}" onerror="this.style.display='none'">` : `<span>${g.emoji||'🎮'}</span>`}
+          <div class="overlay"><button class="play-btn">▶</button></div>
+          <div class="card-status status-${g.status}">${g.status==='free'?'FREE':g.status==='coming'?'SOON':'PAID'}</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${g.title}</div>
+          <div class="card-genre">${g.genre}</div>
+          <div class="card-footer">
+            <span class="card-price ${g.status==='free'?'free':'paid'}">${g.price||'Free'}</span>
+            <span class="stars">★★★★★</span>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  // ── Filters ───────────────────────────────────────────────────────────
+  window.setFilter = function(f, el) {
+    activeFilter = f;
+    document.querySelectorAll('.filters > .filter-btn').forEach(b=>b.classList.remove('active'));
+    el.classList.add('active');
+    renderGrid();
+  }
+
+  window.setGenre = function(g, el) {
+    activeGenre = g;
+    document.querySelectorAll('#genreFilters .filter-btn, #genreAll').forEach(b=>b.classList.remove('active'));
+    el.classList.add('active');
+    renderGrid();
+  }
+
+  window.filterGames = function() { renderGrid(); }
+
+  // ── Modal ─────────────────────────────────────────────────────────────
+  window.openModal = function(id) {
+    const g = games.find(g=>g.id===id); if(!g) return;
+    const m = document.getElementById('modal');
+
+    document.getElementById('modalEmoji').textContent = g.emoji||'🎮';
+    if (g.cover) {
+      document.getElementById('modalCover').style.backgroundImage = `url(${g.cover})`;
+      document.getElementById('modalEmoji').style.display='none';
+    } else {
+      document.getElementById('modalCover').style.backgroundImage = '';
+      document.getElementById('modalEmoji').style.display='block';
+    }
+    document.getElementById('modalTitle').textContent = g.title;
+    document.getElementById('modalDesc').textContent  = g.desc||'No description.';
+    document.getElementById('modalMeta').innerHTML = `
+      <span class="tag" style="font-size:.82rem;padding:4px 10px">${g.genre}</span>
+      <span class="card-price ${g.status==='free'?'free':'paid'}" style="font-size:1.2rem">${g.price||'Free'}</span>
+      <span class="card-status status-${g.status}" style="position:static;display:inline-block">
+        ${g.status==='free'?'FREE':g.status==='coming'?'COMING SOON':'PAID'}
+      </span>`;
+    document.getElementById('modalActions').innerHTML = `
+      ${g.link&&g.link!='#'
+        ? `<a href="${g.link}" target="_blank" class="btn btn-green">⬇ Download / Get Game</a>`
+        : `<button class="btn btn-ghost" disabled>No link yet</button>`}
+      <button class="btn btn-ghost" onclick="document.getElementById('modal').classList.remove('open')">Close</button>`;
+
+    m.classList.add('open');
+  }
+
+  window.closeModal = function(e) {
+    if (e.target.id==='modal') document.getElementById('modal').classList.remove('open');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key==='Escape') document.getElementById('modal').classList.remove('open');
+  });
+
+  // ── Admin ─────────────────────────────────────────────────────────────
+  window.toggleAdmin = function() {
+    document.getElementById('adminPanel').classList.toggle('open');
+  }
+
+  window.addGame = async function() {
+    const title = document.getElementById('aTitle').value.trim();
+    if (!title) { showToast('⚠️ Title is required!'); return; }
+
+    const status = document.getElementById('aStatus').value;
+    const priceInput = document.getElementById('aPrice').value.trim();
+    const price = priceInput || (status==='free'?'Free':'Paid');
+
+    const game = {
+      title,
+      genre:  document.getElementById('aGenre').value,
+      status,
+      price,
+      desc:   document.getElementById('aDesc').value.trim(),
+      cover:  document.getElementById('aCover').value.trim(),
+      emoji:  document.getElementById('aEmoji').value.trim() || '🎮',
+      link:   document.getElementById('aLink').value.trim() || '#',
+      createdAt: Date.now(),
+    };
+
+    setSyncStatus('syncing');
+    try {
+      await addDoc(gamesCol, game);
+      ['aTitle','aPrice','aDesc','aCover','aLink'].forEach(id=>document.getElementById(id).value='');
+      document.getElementById('aEmoji').value='🎮';
+      document.getElementById('adminPanel').classList.remove('open');
+      showToast(`✅ "${title}" adicionado! Seu amigo já pode ver 🎮`);
+    } catch(err) {
+      console.error(err);
+      showToast('❌ Erro ao salvar. Verifique o Firebase.');
+      setSyncStatus('error');
+    }
+  }
+
+  window.showToast = function(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 3000);
+  }
+
+  function showToast(msg) { window.showToast(msg); }
+</script>
+</body>
+</html>
